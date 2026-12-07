@@ -126,44 +126,53 @@ const inCheck=s=>{const k=kingSq(s.b,s.t=='w');return k>=0&&att(s.b,k,s.t!='w')}
 function san(s,m){if(m.cs)return m.t>m.f?'O-O':'O-O-O';const p=s.b[m.f],k=p.toLowerCase(),x=m.cap?'x':'';
  return(k=='p'?(m.cap?'abcdefgh'[m.f&7]+x:''):k.toUpperCase()+x)+sqn(m.t)+(m.pr?'='+m.pr.toUpperCase():'')}
 // evaluation (centipawns, side-to-move perspective); W = personality weights
-function ev(s,W){const b=s.b;let sc=0,wk=-1,bk=-1,np=0;
- for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=b[q];if(p=='K')wk=q;else if(p=='k')bk=q;else if(p&&p!='P'&&p!='p')np+=V[p.toLowerCase()]}
+const WC=new Int8Array(8),BC=new Int8Array(8),BMIN=new Int8Array(8),WMAX=new Int8Array(8),PB=[0,6,12,24,42,70],LQ=new Int16Array(128);
+const VL={P:100,N:320,B:330,R:500,Q:900,K:0,p:100,n:320,b:330,r:500,q:900,k:0},PT={P:1,N:2,B:3,R:4,Q:5,K:6,p:1,n:2,b:3,r:4,q:5,k:6};
+function ev(s,W){const b=s.b,pst=W.pst,agg=W.agg,ksw=W.ks;let sc=0,wk=-1,bk=-1,np=0,wb=0,bb=0,n=0;WC.fill(0);BC.fill(0);BMIN.fill(9);WMAX.fill(-1);
+ for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=b[q];if(!p)continue;LQ[n++]=q;const t=PT[p];
+  if(t==1){const f=q&7,r=q>>4;if(p=='P'){WC[f]++;if(r>WMAX[f])WMAX[f]=r}else{BC[f]++;if(r<BMIN[f])BMIN[f]=r}}else if(t==6){if(p=='K')wk=q;else bk=q}else{np+=VL[p];if(t==3){if(p=='B')wb++;else bb++}}}
  const eg=np<2600;
- for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=b[q];if(!p)continue;
-  const w=isW(p),k=p.toLowerCase(),r=q>>4,f=q&7,c=3.5-Math.max(Math.abs(r-3.5),Math.abs(f-3.5));let v=V[k];
-  if(k=='n'||k=='b')v+=c*10*W.pst;
-  else if(k=='p'){const a=w?6-r:r-1;v+=a*6*W.pst+c*3}
-  else if(k=='q')v+=c*2;
-  else if(k=='k')v+=eg?c*12:-c*8+((w?r==7:r==0)?12:0);
-  if(W.agg&&k!='p'&&k!='k'){const ek=w?bk:wk;if(ek>=0)v+=(7-Math.max(Math.abs(r-(ek>>4)),Math.abs(f-(ek&7))))*W.agg}
-  if(k=='k'&&W.ks&&!eg){let sh=0,dr=w?-16:16;for(const d of[dr-1,dr,dr+1]){const t=q+d;if(!(t&0x88)&&b[t]==(w?'P':'p'))sh++}v+=sh*W.ks*2}
+ for(let i=0;i<n;i++){const q=LQ[i],p=b[q],t=PT[p],w=p<'a',r=q>>4,f=q&7,dr_=r>3.5?r-3.5:3.5-r,df_=f>3.5?f-3.5:3.5-f,c=3.5-(dr_>df_?dr_:df_);let v=VL[p];
+  if(t==2||t==3)v+=c*10*pst;
+  else if(t==1){const a=w?6-r:r-1,own=w?WC:BC;v+=a*6*pst+c*3;if(own[f]>1)v-=8;if((f==0||!own[f-1])&&(f==7||!own[f+1]))v-=12;
+   let pass=true;for(let g=f>0?f-1:0,ge=f<7?f+1:7;g<=ge;g++){if(w?BMIN[g]<r:WMAX[g]>r){pass=false;break}}if(pass)v+=PB[a]*(eg?1.6:1)}
+  else if(t==5)v+=c*2;
+  else if(t==4){const mine=w?WC:BC,th=w?BC:WC;if(!mine[f])v+=th[f]?10:18}
+  else{v+=eg?c*12:-c*8+((w?r==7:r==0)?12:0);if(!eg){let sh=0;const dr=w?-16:16;for(let x=-1;x<=1;x++){const tq=q+dr+x;if(!(tq&0x88)&&b[tq]==(w?'P':'p'))sh++}v+=sh*5+sh*ksw*2}}
+  if(agg&&t!=1&&t!=6){const ek=w?bk:wk;if(ek>=0){const a1=r-(ek>>4),a2=f-(ek&7);v+=(7-Math.max(a1<0?-a1:a1,a2<0?-a2:a2))*agg}}
   sc+=w?v:-v}
- return s.t=='w'?sc:-sc}
-const TTN=1<<18,tk=new Int32Array(TTN),td=new Int8Array(TTN),tf=new Int8Array(TTN),ts=new Int32Array(TTN),tm=new Int32Array(TTN);
+ if(wb>=2)sc+=28;if(bb>=2)sc-=28;return s.t=='w'?sc+8:-sc+8}
+const TTN=1<<19,tk=new Int32Array(TTN),td=new Int8Array(TTN),tf=new Int8Array(TTN),ts=new Int32Array(TTN),tm=new Int32Array(TTN);
 const mkey=m=>m.f|(m.t<<8)|((m.pr?m.pr.toLowerCase().charCodeAt(0):0)<<16);
+const LR=Array.from({length:32},(_,d)=>Array.from({length:64},(_,c)=>d>1&&c>1?Math.floor(.7+Math.log(d)*Math.log(c)/2.2):0));
 let nodes=0,tEnd=0,KL=[],HS=new Int32Array(16384),path=[];
 const tick=()=>{if((++nodes&2047)==0&&performance.now()>tEnd)throw 0};
-function order(ms,s,tmv,ply){const K=KL[ply],k0=K?K[0]:-1,k1=K?K[1]:-1;for(const m of ms){const key=mkey(m);m.sc=key==tmv?1e7:m.cap?1e6+10*V[m.cap.toLowerCase()]-V[s.b[m.f].toLowerCase()]/10:m.pr?(m.pr.toLowerCase()=='q'?9e5:0):key==k0?8e5:key==k1?7e5:HS[m.f*128+m.t]}return ms.sort((a,b)=>b.sc-a.sc)}
-function hasNP(b,w){for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=b[q];if(p&&isW(p)==w){const l=p.toLowerCase();if(l!='p'&&l!='k')return true}}return false}
+function order(ms,s,tmv,ply){const K=KL[ply],k0=K?K[0]:-1,k1=K?K[1]:-1;for(const m of ms){const key=mkey(m);m.sc=key==tmv?1e7:m.cap?1e6+10*VL[m.cap]-VL[s.b[m.f]]/10:m.pr?(m.pr.toLowerCase()=='q'?9e5:0):key==k0?8e5:key==k1?7e5:HS[m.f*128+m.t]}return ms.sort((a,b)=>b.sc-a.sc)}
+function hasNP(b,w){for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=b[q];if(p&&(p<'a')==w){const t=PT[p];if(t>1&&t<6)return true}}return false}
 function qs(s,a,b,W){tick();const w=s.t=='w',ks=kingSq(s.b,w),st=ev(s,W);if(st>=b)return b;if(st>a)a=st;
- for(const m of order(gen(s,true),s,-1,0)){if(m.cap&&st+V[m.cap.toLowerCase()]+200<a&&!m.pr)continue;const n=mk(s,m),k=m.f==ks?m.t:ks;if(k>=0&&att(n.b,k,!w))continue;const x=-qs(n,-b,-a,W);if(x>=b)return b;if(x>a)a=x}return a}
+ for(const m of order(gen(s,true),s,-1,0)){if(m.cap&&st+VL[m.cap]+200<a&&!m.pr)continue;const n=mk(s,m),k=m.f==ks?m.t:ks;if(k>=0&&att(n.b,k,!w))continue;const x=-qs(n,-b,-a,W);if(x>=b)return b;if(x>a)a=x}return a}
 function ab(s,d,a,b,ply,W,nul){tick();if(s.h>=100)return 0;for(let i=ply-2;i>=0;i-=2)if(path[i]===s.z)return 0;
  const w=s.t=='w',ks=kingSq(s.b,w),chk=ks>=0&&att(s.b,ks,!w);if(chk&&ply<40)d++;if(d<=0)return qs(s,a,b,W);
- path[ply]=s.z;const a0=a,idx=(s.z>>>0)&(TTN-1);let tmv=-1;
- if(tk[idx]===s.z&&td[idx]>0){tmv=tm[idx];if(td[idx]>=d){let x=ts[idx];if(x>MATE-300)x-=ply;else if(x<-MATE+300)x+=ply;const f=tf[idx];if(f==0||(f==1&&x>=b)||(f==2&&x<=a))return x}}
- if(!chk&&nul&&d>=3&&b<MATE-300&&hasNP(s.b,w)&&ev(s,W)>=b){const n={...s,t:w?'b':'w',ep:-1};n.z=s.z^ZS^(s.ep>=0?ZE[s.ep]:0);const x=-ab(n,d-3,-b,-b+1,ply+1,W,false);if(x>=b)return b}
+ const pv=b-a>1,a0=a,idx=(s.z>>>0)&(TTN-1);path[ply]=s.z;let tmv=-1,se=null;
+ if(tk[idx]===s.z&&td[idx]>0){tmv=tm[idx];if(td[idx]>=d&&!pv){let x=ts[idx];if(x>MATE-300)x-=ply;else if(x<-MATE+300)x+=ply;const f=tf[idx];if(f==0||(f==1&&x>=b)||(f==2&&x<=a))return x}}
+ if(!chk&&!pv&&b<MATE-300&&a>-MATE+300){
+  if(d<=3){se=ev(s,W);if(se-110*d>=b)return se}
+  if(nul&&d>=3&&hasNP(s.b,w)){if(se===null)se=ev(s,W);if(se>=b){const n={...s,t:w?'b':'w',ep:-1};n.z=s.z^ZS^(s.ep>=0?ZE[s.ep]:0);const x=-ab(n,d-3-(d>=6?1:0),-b,-b+1,ply+1,W,false);if(x>=b)return b}}}
  let best=-INF,bm=-1,cnt=0;
- for(const m of order(gen(s),s,tmv,ply)){const n=mk(s,m),k=m.f==ks?m.t:ks;if(k>=0&&att(n.b,k,!w))continue;cnt++;const quiet=!m.cap&&!m.pr;let x;
+ for(const m of order(gen(s),s,tmv,ply)){const n=mk(s,m),k=m.f==ks?m.t:ks;if(k>=0&&att(n.b,k,!w))continue;cnt++;const quiet=!m.cap&&!m.pr;
+  if(cnt>1&&!pv&&!chk&&quiet&&d<=3&&best>-MATE+300){const ek=kingSq(n.b,!w);if(!(ek>=0&&att(n.b,ek,w))){if(cnt>3+d*d)continue;if(d<=2){if(se===null)se=ev(s,W);if(se+120*d+40<=a)continue}}}
+  let x;
   if(cnt==1)x=-ab(n,d-1,-b,-a,ply+1,W,true);
-  else{const r=d>=3&&cnt>3&&quiet&&!chk?(cnt>8?2:1):0;x=-ab(n,d-1-r,-a-1,-a,ply+1,W,true);if(x>a&&r)x=-ab(n,d-1,-a-1,-a,ply+1,W,true);if(x>a&&x<b)x=-ab(n,d-1,-b,-a,ply+1,W,true)}
+  else{let r=0;if(d>=3&&quiet&&!chk){r=LR[Math.min(d,31)][Math.min(cnt,63)]-(pv?1:0);if(r<0)r=0;if(r>d-2)r=d-2}
+   x=-ab(n,d-1-r,-a-1,-a,ply+1,W,true);if(x>a&&r)x=-ab(n,d-1,-a-1,-a,ply+1,W,true);if(x>a&&x<b)x=-ab(n,d-1,-b,-a,ply+1,W,true)}
   if(x>best){best=x;bm=mkey(m);if(x>a){a=x;if(a>=b){if(quiet){const K=KL[ply]||(KL[ply]=[-1,-1]);if(K[0]!=bm){K[1]=K[0];K[0]=bm}HS[m.f*128+m.t]+=d*d}break}}}}
  if(!cnt)return chk?-MATE+ply:0;
  tk[idx]=s.z;td[idx]=Math.min(d,100);tf[idx]=best<=a0?2:best>=b?1:0;ts[idx]=best>MATE-300?best+ply:best<-MATE+300?best-ply:best;tm[idx]=bm;return best}
-function rootSearch(s,d,W,multi,pk){const out=[];let a=-INF;path[0]=s.z;let ms=order(legal(s),s,-1,0);if(pk)ms.sort((p,q)=>pk.indexOf(mkey(p))-pk.indexOf(mkey(q)));
- for(const m of ms){const x=-ab(mk(s,m),d-1,-INF,multi?INF:-a,1,W,true);out.push({m,sc:x});if(!multi&&x>a)a=x}
+function rootSearch(s,d,W,multi,pk,lo,hi){const out=[];lo=lo===undefined?-INF:lo;hi=hi===undefined?INF:hi;let a=lo;path[0]=s.z;let ms=order(legal(s),s,-1,0);if(pk)ms.sort((p,q)=>pk.indexOf(mkey(p))-pk.indexOf(mkey(q)));
+ for(const m of ms){const x=-ab(mk(s,m),d-1,multi?-INF:-hi,multi?INF:-a,1,W,true);out.push({m,sc:x});if(!multi&&x>a)a=x}
  return out.sort((p,q)=>q.sc-p.sc)}
 function think(s,W,multi,maxd,ms){let res=null,pk=null;nodes=0;tk.fill(0);td.fill(0);HS.fill(0);KL=[];const t0=performance.now();tEnd=t0+ms;
- for(let d=1;d<=maxd;d++){try{const r=rootSearch(s,d,W,multi,pk);r.d=d;res=r;pk=r.map(x=>mkey(x.m))}catch(x){break}}
+ for(let d=1;d<=maxd;d++){try{let r;if(!multi&&d>=4&&res&&Math.abs(res[0].sc)<MATE-300){const lo=res[0].sc-35,hi=res[0].sc+35;r=rootSearch(s,d,W,multi,pk,lo,hi);if(r[0].sc<=lo||r[0].sc>=hi)r=rootSearch(s,d,W,multi,pk)}else r=rootSearch(s,d,W,multi,pk);r.d=d;res=r;pk=r.map(x=>mkey(x.m))}catch(x){break}}
  if(res){res.nodes=nodes;res.ms=performance.now()-t0}return res}
 // ===== VANTAGE ADAPTIVE: depth cap + evaluation noise + occasional blunders by Elo =====
 const PERS={Balanced:{pst:1,agg:0,ks:0},Aggressive:{pst:1,agg:3,ks:0},Defensive:{pst:1,agg:0,ks:8},Positional:{pst:1.8,agg:0,ks:3},Tactical:{pst:.8,agg:1,ks:0}};
@@ -306,9 +315,9 @@ function runTests(){const out=[],T=(n,f)=>{try{const r=f();out.push((r===true?'�
  T('PGN parser reads sample game (33 plies)',()=>pgnParse(SAMPLE).mv.length==33);
  T('Finds mate in one',()=>{const m=think(parse('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1'),PERS.Balanced,false,6,400)[0].m,x=sqn(m.f)+sqn(m.t);return x=='a1a8'||x});
  $('tr').innerHTML=out.join('<br>')}
-let view='an',R=null,ri=0,rvBusy=false,rvCancel=false,rvMsg='',confirmDel=-1,flip=false,sel=-1,tg=[],pal=null,drag=null,anim=null,an=null,seq=0,calc=false,msg='',tmr,stOpen=false,tmp={},ed=null,promo=null,botBusy=false,botTok=0,IMG=false,focus=0,errm='';
+let view='an',R=null,ri=0,rvBusy=false,rvCancel=false,rvMsg='',confirmDel=-1,flip=false,sel=-1,tg=[],pal=null,drag=null,anim=null,an=null,seq=0,calc=false,msg='',tmr,stOpen=false,tmp={},ed=null,promo=null,botBusy=false,botTok=0,IMG=false,focus=0,errm='',simOn=false,simTok=0,eloT;
 const mkGame=s=>({st:[s],mv:[],sn:[],ix:0});let GA=mkGame(parse(START)),GP=mkGame(parse(START)),human='w';
-let S={depth:6,ms:3000,cands:3,arrows:1,rep:1,coords:1,theme:'dark',board:'grey',pieces:'classic',snd:1,auto:1},cfg={elo:1200,p:'Balanced',tc:800};
+let S={depth:6,ms:3000,cands:3,arrows:1,rep:1,coords:1,theme:'dark',board:'grey',pieces:'classic',snd:1,auto:1,oppElo:1500},cfg={elo:1200,p:'Balanced',tc:800};
 try{Object.assign(S,JSON.parse(localStorage.getItem('vantage.set22')||'{}'))}catch(e){}
 if(S.pieces=='chessnut')S.pieces='classic';
 const G=()=>view=='practice'?GP:GA,cp=s=>({...s,b:s.b.slice()}),cur=()=>view=='review'&&R?R.st[ri]:(ed&&view=='an'?ed:G().st[G().ix]),ok=()=>view=='an'&&!ed&&!!an&&an.fen===fen(GA.st[GA.ix]);
@@ -319,7 +328,7 @@ function snd(c){if(!S.snd)return;try{const a=snd.a||(snd.a=new AudioContext()),o
 function theme(){const d=document.body.dataset;d.t=S.theme=='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.theme;d.bt=S.board;d.ps=S.pieces=='flat'?'flat':'staunton';d.v=view}
 // ---- game core: one authoritative state per mode ----
 function commit(g,m0){const s=g.st[g.ix],m=lm(s,m0);if(!m)return false;const ms=legal(s);g.st.length=g.ix+1;g.mv.length=g.ix;g.sn.length=g.ix;g.sn.push(sanF(s,m,ms));g.mv.push(m);g.st.push(mk(s,m));g.ix++;anim=m;snd(m.cap);return true}
-function after(){sel=-1;tg=[];promo=null;an=null;seq++;calc=false;focus=0;msg='';all();if(view=='practice')botMaybe();else if(view=='an'&&!ed&&S.auto&&!endMsg(GA.st[GA.ix]))sched()}
+function after(){simTok++;simOn=false;sel=-1;tg=[];promo=null;an=null;seq++;calc=false;focus=0;msg='';all();if(view=='practice')botMaybe();else if(view=='an'&&!ed&&S.auto&&!endMsg(GA.st[GA.ix]))sched()}
 function userMove(f,t){const s=cur(),ms=legal(s).filter(m=>m.f==f&&m.t==t);if(!ms.length)return;if(ms.length>1){promo={f,t,w:s.t=='w'};sel=-1;tg=[];all();return}commit(G(),ms[0]);after()}
 function promote(pc){if(!promo)return;const m={f:promo.f,t:promo.t,pr:promo.w?pc.toUpperCase():pc};promo=null;if(commit(G(),m))after();else all()}
 function go(i){const g=G();i=Math.max(0,Math.min(g.st.length-1,i));if(i==g.ix||botBusy)return;anim=i==g.ix+1?g.mv[g.ix]:null;g.ix=i;after()}
@@ -329,7 +338,7 @@ function botMaybe(){const g=GP,s=g.st[g.ix];if(view!='practice'||g.ix!=g.st.leng
  run({type:'bot',fen:f,elo:cfg.elo,p:cfg.p,ms:cfg.tc}).then(r=>{botBusy=false;if(tok!==botTok||view!='practice'||fen(GP.st[GP.ix])!==f||GP.ix!=GP.st.length-1){botMaybe();return}if(commit(GP,r.m))after();else{msg='The engine returned an illegal move and it was ignored.';all()}}).catch(()=>{botBusy=false;msg='Engine error. Press New game to retry.';all()})}
 function sched(){clearTimeout(tmr);tmr=setTimeout(analyze,300)}
 function analyze(){if(view!='an'||ed)return;clearTimeout(tmr);const s=GA.st[GA.ix];if(endMsg(s)){an=null;all();return}const f=fen(s),id=++seq;calc=true;an=null;all();
- run({type:'an',fen:f,d:S.depth,ms:S.ms,k:S.cands,multi:S.cands>1}).then(r=>{if(id!==seq||view!='an'||ed)return;calc=false;if(!r.none&&f===fen(GA.st[GA.ix])){r.fen=f;an=r;addRecent(f)}all()}).catch(()=>{if(id===seq){calc=false;msg='Engine error. Try again.';all()}})}
+ run({type:'an',fen:f,d:S.depth,ms:S.ms,k:S.cands,multi:S.cands>1,elo:S.oppElo}).then(r=>{if(id!==seq||view!='an'||ed)return;calc=false;if(!r.none&&f===fen(GA.st[GA.ix])){r.fen=f;an=r;addRecent(f)}all()}).catch(()=>{if(id===seq){calc=false;msg='Engine error. Try again.';all()}})}
 function stop(){seq++;calc=false;if(wk.a){wk.a.terminate();wk.a=null}msg='Analysis stopped.';all()}
 function playCand(i){if(!ok())return;const m=lm(GA.st[GA.ix],an.top[i].m);if(m&&commit(GA,m))after()}
 function loadPos(f){try{if(f.trim().split(/\s+/)[0].split('/').length!=8)throw 0;const s=parse(f),e=validate(s);if(e){errm=e;view='an';all();return}GA=mkGame(parse(fen(s)));ed=null;view='an';after()}catch(x){errm='That position could not be loaded.';view='an';all()}}
@@ -370,11 +379,16 @@ function panAn(){const s=GA.st[GA.ix],e=endMsg(s),sg=s.t=='w'?1:-1,side=s.t=='w'
  const ms=legal(s),F=Math.min(focus,an.top.length-1),c=an.top[F],pn=NM[s.b[c.m.f].toLowerCase()],n=mk(s,c.m),ln=legal(n),v=c.sc*sg,pv=c.pv&&c.pv.length>1?pvSan(s,c.pv):'',rs=F==0&&S.rep&&c.replies&&c.replies[0]?c.replies[0]:null,w=Math.round(100/(1+Math.exp(-v/250)));
  h+=`<div class="lab">${F?'Alternative':'Best move'} for ${side}</div><div class="mvbig">${sanF(s,lm(s,c.m),ms)}</div><div class="sub">${cap(pn)} from ${sqn(c.m.f)} to ${sqn(c.m.t)}</div>
  <div class="evrow"><b>${fmt(v)}</b><span>${Math.abs(v)<25?'Equal position':(v>0?'White':'Black')+(Math.abs(v)>300?' is winning':' is better')}</span></div><div class="wb"><i style="width:${w}%"></i></div><div class="wl"><span>White ${w}%</span><span>Black ${100-w}%</span></div>
- <div class="lab">Why</div><p>${expl(s,c)}</p>${pv?`<div class="lab">Principal variation</div><div class="pv">${pv}</div>`:''}${rs?`<div class="lab">Expected reply</div><div class="chips"><span class="chip">${sanF(n,lm(n,rs.m),ln)}</span></div>`:''}
+ <div class="lab">Why</div><p>${expl(s,c)}</p>${pv?`<div class="lab">Principal variation</div><div class="pv">${pv}</div>`:''}${rs?`<div class="lab">Expected reply at ${S.oppElo} Elo</div><div class="chips"><span class="chip">${sanF(n,lm(n,rs.m),ln)}</span></div>`:''}
  <div class="btns" style="margin-top:12px"><button class="b pri" data-a="playc" data-v="${F}">Play this move</button></div>`;
  if(S.cands>1)h+=`<div class="lab">Candidate moves</div>${an.top.slice(0,S.cands).map((x,i)=>`<div class="cand${i==F?' on':''}" data-a="focus" data-v="${i}"><span class="ct"><b>${sanF(s,lm(s,x.m),ms)}</b><span class="mut">${i?'Alternative':'Engine’s choice'}${why(s,x)[0]?' · '+why(s,x)[0]:''}</span></span><b>${fmt(x.sc*sg)}</b></div>`).join('')}`;
  return h+`<details><summary>Position notes</summary><ul>${facts(s).t.slice(0,8).map(x=>`<li>${x}</li>`).join('')}</ul></details><p class="mut">Depth ${an.d} · ${an.nodes.toLocaleString()} nodes · ${Math.round(an.nodes/Math.max(1,an.ms))}k nps</p>`+optsHtml()}
-const optsHtml=()=>`<div class="row mut" style="margin-top:10px"><label><input type="checkbox" data-o="auto"${S.auto?' checked':''}> Auto-analyze</label><label><input type="checkbox" data-o="arrows"${S.arrows?' checked':''}> Arrows</label><label><input type="checkbox" data-o="rep"${S.rep?' checked':''}> Expected reply</label></div>`;
+const eloHtml=()=>`<div class="lab">Opponent strength: <b id="oev">${S.oppElo}</b> Elo</div><input id="oelo" type="range" min="100" max="3000" step="50" value="${S.oppElo}"><div class="seg wrap">${[['Beginner',500],['Casual',1000],['Club',1500],['Advanced',2000],['Master',2600],['Max',3000]].map(([t,e])=>`<button class="${S.oppElo==e?'on':''}" data-a="oel" data-v="${e}">${t}</button>`).join('')}</div>
+ <p class="mut">The expected reply and Play out follow this strength (shallower search, evaluation noise and slips at lower levels; about right, not calibrated). The best move above always comes from the full-strength engine.</p><div class="btns"><button class="b" data-a="${simOn?'stopout':'playout'}">${simOn?'■ Stop':'Play out 20 moves for both sides at '+S.oppElo+' Elo'}</button></div>`;
+function playOut(){if(view!='an'||ed||simOn)return;simOn=true;const tok=++simTok;let n=0;
+ const fin=()=>{simOn=false;if(tok===simTok)after();else all()},step=()=>{const g=GA,s=g.st[g.ix];if(tok!==simTok||view!='an'||ed)return;if(endMsg(s)||n>=20||g.ix!=g.st.length-1){fin();return}n++;
+  run({type:'bot',fen:fen(s),elo:S.oppElo,p:'Balanced',ms:400}).then(r=>{if(tok!==simTok||fen(GA.st[GA.ix])!==fen(s))return;if(commit(GA,r.m)){sel=-1;tg=[];an=null;seq++;calc=false;all();step()}else fin()}).catch(()=>{fin()})};step();all()}
+const optsHtml=()=>`${eloHtml()}<div class="row mut" style="margin-top:10px"><label><input type="checkbox" data-o="auto"${S.auto?' checked':''}> Auto-analyze</label><label><input type="checkbox" data-o="arrows"${S.arrows?' checked':''}> Arrows</label><label><input type="checkbox" data-o="rep"${S.rep?' checked':''}> Expected reply</label></div>`;
 function panPr(){const end=GP.st[GP.st.length-1],e=endMsg(end),seg=(a,o,cur_)=>`<div class="seg${o.length>3?' wrap':''}">${o.map(([t,x])=>`<button class="${cur_==x?'on':''}" data-a="${a}" data-v="${x}">${t}</button>`).join('')}</div>`;
  return`<div class="head"><b>Practice vs VANTAGE</b></div><p class="mut">Play a game against the computer. Hints are off in this mode.</p>${e?`<p class="strong">${esc(e)}</p>`:''}
  <div class="lab">Strength: <b id="ev">${cfg.elo}</b> Elo</div><input id="elo" type="range" min="100" max="3000" step="50" value="${cfg.elo}">${seg('elo',[['Beginner',500],['Casual',1000],['Club',1500],['Advanced',2000],['Master',2600],['Max',3000]],cfg.elo)}
@@ -442,8 +456,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='svsave'){const l=lsGet('vantage.saved',[]);l.unshift({n:$('svn').value.trim()||'Position '+(l.length+1),f:fen(GA.st[GA.ix]),t:Date.now()});lsSet('vantage.saved',l.slice(0,50));all()}
  else if(a=='svload')loadPos(lsGet('vantage.saved',[])[+v].f);else if(a=='rcload')loadPos(lsGet('vantage.recent',[])[+v].f);
  else if(a=='svdel'){if(confirmDel==+v){const l=lsGet('vantage.saved',[]);l.splice(+v,1);lsSet('vantage.saved',l);confirmDel=-1}else confirmDel=+v;all()}
+ else if(a=='oel'){S.oppElo=+v;sv();an=null;seq++;all();if(S.auto&&view=='an')sched()}else if(a=='playout')playOut();else if(a=='stopout'){simTok++;simOn=false;all()}
  else if(a=='testrun')runTests()});
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='elo'){cfg.elo=+t.value;$('ev').textContent=t.value}if(t.id=='ps')cfg.p=t.value;
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='elo'){cfg.elo=+t.value;$('ev').textContent=t.value}if(t.id=='ps')cfg.p=t.value;if(t.id=='oelo'){S.oppElo=+t.value;$('oev').textContent=t.value;sv();clearTimeout(eloT);eloT=setTimeout(()=>{an=null;seq++;all();if(S.auto&&view=='an')sched()},600)}
  if(t.id=='ep'&&ed){const m=/^[a-h][36]$/.exec(t.value.trim());ed.ep=m?(t.value.trim().charCodeAt(0)-97)+(8-+t.value.trim()[1])*16:-1}
  if(t.dataset&&t.dataset.o){S[t.dataset.o]=t.checked?1:0;sv();an=null;seq++;all();if(S.auto&&view=='an')sched()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(/INPUT|TEXTAREA|SELECT/.test(t.tagName)){if(t.id=='fen'&&e.key=='Enter')document.querySelector('[data-a=loadfen]').click();return}if(stOpen||ed)return;const k=e.key;
