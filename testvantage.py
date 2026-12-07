@@ -117,6 +117,11 @@ with sync_playwright() as pw:
         pg = fresh(); pg.evaluate("setView('review')"); pg.click('[data-a=pgnsample]'); pg.click('[data-a=rvrun]'); wait(pg, "R&&R.done", 90000)
         n = pg.evaluate("R.cl.length"); pg.click('[data-a=settings]'); pg.click('[data-a=testrun]'); pg.wait_for_timeout(3500); t = pg.inner_text('#tr')
         return True if (n == 33 and '✗' not in t and t.count('✓') >= 9) else f'{n} {t}'
+    @case('20 Play out: both sides move at the chosen Elo, only when asked')
+    def _():
+        pg = fresh(); wait(pg, "ok()"); n0 = pg.evaluate("GA.mv.length"); pg.evaluate("S.oppElo=600;playOut()"); wait(pg, "GA.mv.length>=4", 25000)
+        pg.evaluate("simTok++;simOn=false"); pg.wait_for_timeout(1500); n = pg.evaluate("GA.mv.length"); t = turn(pg)
+        return True if (n0 == 0 and n >= 4 and t == ('w' if n % 2 == 0 else 'b')) else f'n0={n0} n={n} turn={t}'
     br.close()
 
 w = max(len(n) for n, _, _ in results)
