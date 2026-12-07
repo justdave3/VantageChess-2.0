@@ -6,7 +6,7 @@ VANTAGE is a single-file chess analysis tool. Open `index.html` in a browser or 
 
 ## Modes
 
-- **Analysis**: play legal moves for both sides (click or drag), or set up any position with the editor. The engine shows the best move with an arrow, a plain-language explanation (what it threatens and what it leaves undefended, from the board), the principal variation, an evaluation bar, an expected reply and up to three candidate moves. Nothing is ever played unless you press *Play this move*.
+- **Analysis**: play legal moves for both sides (click or drag), or set up any position with the editor. The engine shows the best move with an arrow, a plain-language explanation (what it threatens and what it leaves undefended, from the board), the principal variation, an evaluation bar, an expected reply and up to three candidate moves. Nothing is ever played unless you press *Play this move* (or *Play out*). An **Opponent strength** slider (100-3000 Elo) sets how strongly the expected reply is modelled and how both sides move when you press *Play out 20 moves*; the best-move recommendation itself always uses the full-strength engine.
 - **Practice**: play the computer as White or Black at 100-3000 Elo with five styles (Balanced, Positional, Aggressive, Defensive, Tactical). The computer moves only on its turn, exactly once. Hints are off. Styles and strength only affect this mode; analysis always uses the full-strength engine.
 - **Game Review**: paste a PGN (or use the sample), analyse every position and see each move rated Best / Excellent / Good / Inaccuracy / Mistake / Blunder, with the engine's preferred move, evaluation before and after, loss, a suggested improvement, a summary and an evaluation graph. The method is written under the summary; the accuracy figure is a VANTAGE estimate.
 - **Saved**: saved positions and recently analysed positions (stored in your browser only).
@@ -19,7 +19,9 @@ Each mode has one game record (list of positions and moves) and a current index.
 
 ## The engine
 
-"VANTAGE Core" is written from scratch in JavaScript and runs in a Web Worker: 0x88 board, legal move generation, iterative deepening, principal variation search, quiescence search, transposition table with Zobrist hashing, null-move pruning, late move reductions, check extensions, killer and history ordering, repetition detection. It is **not** Stockfish and is much weaker than modern engines. Strength levels in Practice are approximate and have not been calibrated against rated opponents.
+"VANTAGE Core" is written from scratch in JavaScript and runs in a Web Worker: 0x88 board, legal move generation, iterative deepening with aspiration windows, principal variation search, quiescence search, a transposition table with Zobrist hashing, null-move pruning, reverse futility and futility pruning, late-move pruning and reductions, check extensions, killer and history ordering, repetition detection. The evaluation counts material, piece placement, bishop pair, passed / doubled / isolated pawns, rooks on open files, king cover and a small tempo bonus.
+
+It is **not** Stockfish and is much weaker than modern engines. Measured against the previous VANTAGE version at 80 ms per move it scored 13 wins, 10 draws and 5 losses over 28 games across two runs (a small sample, so treat it as "clearly better than before", not a rating). In 1.5 s it searches 1-2 plies deeper than before on the test positions. Strength levels in Practice are approximate and have not been calibrated against rated opponents.
 
 ## Pieces
 
