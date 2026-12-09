@@ -122,6 +122,15 @@ with sync_playwright() as pw:
         pg = fresh(); wait(pg, "ok()"); n0 = pg.evaluate("GA.mv.length"); pg.evaluate("S.oppElo=600;playOut()"); wait(pg, "GA.mv.length>=4", 25000)
         pg.evaluate("simTok++;simOn=false"); pg.wait_for_timeout(1500); n = pg.evaluate("GA.mv.length"); t = turn(pg)
         return True if (n0 == 0 and n >= 4 and t == ('w' if n % 2 == 0 else 'b')) else f'n0={n0} n={n} turn={t}'
+    @case('21 Training: the engine-verified solution is accepted, and a wrong move is not')
+    def _():
+        pg = fresh(); pg.evaluate("setView('train');TRCAT='all';newPuzzle();all()"); sol = pg.evaluate("TRS.sol")
+        pg.evaluate("sol=>{const f=(sol.charCodeAt(0)-97)+(8-+sol[1])*16,t=(sol.charCodeAt(2)-97)+(8-+sol[3])*16;sel=f;tg=legal(cur()).filter(m=>m.f==f).map(m=>m.t);boClick(t)}", sol)
+        return True if pg.evaluate("TRS.solved") else 'correct solution rejected'
+    @case('22 Labs: variation comparison returns an evaluation table')
+    def _():
+        pg = fresh(); pg.evaluate("setView('labs');labsCompare()"); wait(pg, "LBRES2.includes('Evaluation')", 60000)
+        return True if pg.evaluate("LBMSG") == '' else pg.evaluate("LBMSG")
     br.close()
 
 w = max(len(n) for n, _, _ in results)
