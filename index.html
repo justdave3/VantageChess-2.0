@@ -230,9 +230,50 @@ body[data-bt=midnight]{--lt:#7f8fb3;--dk:#3a4a74}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--vt-text-3);margin-top:2px}
 .mrow{display:flex;align-items:center;gap:10px;margin:6px 0}.mlabel{width:48px;font-size:12.5px;color:var(--vt-text-2);flex:none}.meter{flex:1;display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--vt-line)}.meter span{min-width:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--vt-text-2);margin-top:8px}.legend b{color:var(--vt-text);font-variant-numeric:tabular-nums}
+.rk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--vt-line-2);font-size:11px;font-weight:650;margin-right:6px;vertical-align:middle;color:var(--vt-text-2)}.rk.top{background:var(--vt-text);color:var(--vt-bg)}.pv2{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--vt-text-3);margin-top:3px;white-space:normal}.cand.on{box-shadow:inset 2px 0 0 var(--vt-text)}
+
+.ni{width:16px;height:16px;flex:none;margin-right:7px;vertical-align:-3px}
+nav a{display:inline-flex;align-items:center}
+.land{max-width:1180px;margin:0 auto;padding:44px 24px 24px}
+.hero2{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--vt-text-3)}
+.wm{font-size:clamp(44px,7vw,84px);font-weight:300;letter-spacing:.28em;margin:14px 0 8px;line-height:1}
+.tag2{font-size:13px;font-weight:600;letter-spacing:.2em;color:var(--vt-text-2);margin:0 0 22px}
+.lead{font-size:17px;line-height:1.6;color:var(--vt-text-2);max-width:520px;margin:0 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}.b.big{min-height:48px;padding:12px 22px;font-size:15px}
+.hvis{position:relative}.cap{font-size:12.5px;color:var(--vt-text-3);margin:10px 2px 0}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--vt-line-2),0 24px 50px rgba(0,0,0,.35)}
+.mq{display:flex;align-items:center;justify-content:center;min-width:0}.mq.l{background:var(--lt)}.mq.d{background:var(--dk)}.mq .pc{width:88%;height:88%}
+.lsec{margin-top:64px;border-top:1px solid var(--vt-line);padding-top:28px}.lh{margin-bottom:16px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--vt-line);border:1px solid var(--vt-line);border-radius:12px;overflow:hidden}
+.fc{background:var(--vt-surface);padding:22px;display:flex;flex-direction:column;gap:6px;transition:background var(--vt-fast)}.fc:hover{background:var(--vt-raised)}.fc b{font-size:15px;font-weight:620}.fc span{font-size:13.5px;line-height:1.55;color:var(--vt-text-2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.rrow{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--vt-line);padding:13px 2px;color:var(--vt-text);font:inherit;text-align:left;cursor:pointer}.rrow:hover .go{color:var(--vt-text)}
+.fenl{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--vt-text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.go{font-size:12.5px;font-weight:600;color:var(--vt-text-3);flex:none}
+.empty{font-size:14px;color:var(--vt-text-3);margin:6px 0}
+.lfoot{margin:56px 0 8px;font-size:12px;color:var(--vt-text-3);text-align:center}
+@media(max-width:900px){.land{padding:24px 16px}.hero2{grid-template-columns:1fr;gap:32px}.fgrid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:28px}.wm{letter-spacing:.2em}.lead{font-size:15px}}
+@media(max-width:560px){.fgrid{grid-template-columns:1fr}.ctas .b{flex:1 1 100%}}
+.fc:last-child:nth-child(odd){grid-column:span 1}.fgrid .fc:nth-child(7){grid-column:1/-1}nav a{padding:18px 8px 16px;font-size:13px}.ni{margin-right:5px}
+
+/* ===== 4.2 analysis workspace: board-first, three columns on wide screens ===== */
+@media(min-width:1180px){
+ main{max-width:1280px}
+ .grid{grid-template-columns:minmax(236px,280px) minmax(0,1fr) minmax(310px,370px);gap:18px;align-items:start}
+ .pcol{display:contents}
+ .bcol{grid-column:2;grid-row:1;padding:20px}
+ #pan{grid-column:3;grid-row:1;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+ #hist{grid-column:1;grid-row:1;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+ #hist .head{margin-bottom:6px}
+ .stage{gap:12px}
+}
+#pan,#hist{scrollbar-color:var(--vt-line-2) transparent}
+
+.tb .ni,.b .ni{width:15px;height:15px;margin-right:6px;vertical-align:-3px}.nav .tb .ni{margin:0}
+@media(min-width:1180px){body[data-hist="0"] .grid{grid-template-columns:minmax(0,1fr) minmax(330px,420px)}body[data-hist="0"] .bcol{grid-column:1}body[data-hist="0"] #pan{grid-column:2}}
 </style></head><body data-t="dark" data-bt="grey"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ddd7c6"/></linearGradient><linearGradient id="gk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f6269"/><stop offset="1" stop-color="#202226"/></linearGradient></defs></svg>
 <header id="hd"></header>
-<main><div class="grid"><section class="bcol"><div class="tbar" id="tbar"></div>
+<section id="landing" class="land" hidden></section><main id="mainx"><div class="grid"><section class="bcol"><div class="tbar" id="tbar"></div>
 <div class="stage"><div id="eb"><div id="ebw"></div><span id="ebn"></span></div><div class="bw"><div id="bd"></div><svg id="ar" viewBox="0 0 800 800"></svg></div></div>
 <div class="tray" id="tray" hidden></div><div id="msg"></div></section>
 <section class="pcol"><div class="card" id="pan"></div><div class="card" id="hist"></div></section></div></main>
@@ -405,7 +446,11 @@ function sanF(s,m,ms){let o;if(m.cs)o=m.t>m.f?'O-O':'O-O-O';else{const p=s.b[m.f
   if(o2.length)d=!o2.some(y=>(y.f&7)==(m.f&7))?'abcdefgh'[m.f&7]:!o2.some(y=>(y.f>>4)==(m.f>>4))?String(8-(m.f>>4)):sqn(m.f);
   o=k.toUpperCase()+d+x+sqn(m.t)}}
  const n=mk(s,m);if(inCheck(n))o+=legal(n).length?'+':'#';return o}
-function endMsg(s){if(!legal(s).length)return inCheck(s)?'Checkmate — '+(s.t=='w'?'Black':'White')+' wins.':'Stalemate — draw.';return s.h>=100?'Draw by the 50-move rule.':''}
+let RH=[];
+function RHset(){const g=view=='practice'?GP:GA;RH=(view=='an'||view=='practice')&&!ed?g.st.slice(0,g.ix+1).map(x=>x.z):[]}
+function insufficient(s){const mins=[];let heavy=0;for(let q=0;q<128;q++){if(q&0x88){q+=7;continue}const p=s.b[q];if(!p||p=='K'||p=='k')continue;const t=PT[p];if(t==2||t==3){mins.push({t,sq:q})}else heavy++}
+ if(heavy)return false;if(mins.length<=1)return true;if(mins.every(x=>x.t==3)){const c=x=>((x.sq>>4)+(x.sq&7))%2;return mins.every(x=>c(x)==c(mins[0]))}return false}
+function endMsg(s){if(!legal(s).length)return inCheck(s)?'Checkmate — '+(s.t=='w'?'Black':'White')+' wins.':'Stalemate — draw.';if(s.h>=100)return 'Draw by the 50-move rule.';if(RH.length&&RH.filter(z=>z===s.z).length>=3)return 'Draw by threefold repetition.';if(insufficient(s))return 'Draw: insufficient material.';return ''}
 function bot(){busy=true;msg='VANTAGE is thinking…';render();const id=++seq;
  run({type:'bot',fen:fen(cur()),elo:cfg.elo,p:cfg.p,ms:cfg.tc}).then(r=>{busy=false;if(id!=seq)return;const s=cur(),m=legal(s).find(y=>y.f==r.m.f&&y.t==r.m.t&&(y.pr||'')==(r.m.pr||''));if(m)play(m)}).catch(()=>{busy=false;msg='Engine error.';render()})}
 function facts(s){const b=s.b,t=[],hang=[],mat=[0,0],pw=[[],[]];
@@ -525,12 +570,12 @@ function newPractice(){GP=mkGame(parse(START));flip=human=='b';botTok++;botBusy=
 function botMaybe(){const g=GP,s=g.st[g.ix];if(view!='practice'||g.ix!=g.st.length-1||endMsg(s)||s.t==human||botBusy)return;botBusy=true;const f=fen(s),tok=++botTok;msg='';render();
  run({type:'bot',fen:f,elo:cfg.elo,p:cfg.p,ms:cfg.tc}).then(r=>{botBusy=false;if(tok!==botTok||view!='practice'||fen(GP.st[GP.ix])!==f||GP.ix!=GP.st.length-1){botMaybe();return}if(commit(GP,r.m))after();else{msg='The engine returned an illegal move and it was ignored.';all()}}).catch(()=>{botBusy=false;msg='Engine error. Press New game to retry.';all()})}
 function sched(){clearTimeout(tmr);tmr=setTimeout(analyze,300)}
-let ASIDE='auto';
+let ASIDE='auto';const ANC=new Map();
 const anPos=s0=>{if(ASIDE=='auto'||inCheck(s0)||(ASIDE=='w')==(s0.t=='w'))return s0;const n={...s0,t:s0.t=='w'?'b':'w',ep:-1};n.z=hash(n);return n};
 const keyOf=s0=>fen(anPos(s0));
 function asideHtml(){const b=(v,t)=>`<button class="${ASIDE==v?'on':''}" data-a="aside" data-v="${v}">${t}</button>`;return `<div class="lab">Best move for</div><div class="seg">${b('auto','Side to move')}${b('w','White')}${b('b','Black')}</div>`}
-function analyze(){if(view!='an'||ed)return;clearTimeout(tmr);const s0=GA.st[GA.ix];if(endMsg(s0)){an=null;all();return}const s=anPos(s0),f=fen(s),id=++seq;calc=true;an=null;all();
- run({type:'an',fen:f,d:S.depth,ms:S.ms,k:S.cands,multi:S.cands>1,elo:S.oppElo}).then(r=>{if(id!==seq||view!='an'||ed)return;calc=false;if(!r.none&&f===keyOf(GA.st[GA.ix])){r.fen=f;an=r;addRecent(f)}all()}).catch(()=>{if(id===seq){calc=false;msg='Engine error. Try again.';all()}})}
+function analyze(){if(view!='an'||ed)return;clearTimeout(tmr);const s0=GA.st[GA.ix];if(endMsg(s0)){an=null;all();return}const s=anPos(s0),f=fen(s),id=++seq,kk=f+'|'+S.cands;if(ANC.has(kk)){an=ANC.get(kk);calc=false;msg='';all();return}calc=true;an=null;all();
+ run({type:'an',fen:f,d:S.depth,ms:S.ms,k:S.cands,multi:S.cands>1,elo:3000}).then(r=>{if(id!==seq||view!='an'||ed)return;calc=false;if(!r.none&&f===keyOf(GA.st[GA.ix])){r.fen=f;an=r;addRecent(f);ANC.set(kk,r);if(ANC.size>200)ANC.delete(ANC.keys().next().value)}all()}).catch(()=>{if(id===seq){calc=false;msg='Engine error. Try again.';all()}})}
 function stop(){seq++;calc=false;if(wk.a){wk.a.terminate();wk.a=null}msg='Analysis stopped.';all()}
 function playCand(i){if(!ok())return;const m=lm(GA.st[GA.ix],an.top[i].m);if(m&&commit(GA,m))after()}
 function loadPos(f){try{if(f.trim().split(/\s+/)[0].split('/').length!=8)throw 0;const s=parse(f),e=validate(s);if(e){errm=e;view='an';all();return}GA=mkGame(parse(fen(s)));ed=null;view='an';after()}catch(x){errm='That position could not be loaded.';view='an';all()}}
@@ -558,11 +603,11 @@ function render(){const s=cur(),g=G(),editing=!!ed&&view=='an',lmv=view=='review
  if(anim){const a=$('bd').querySelector(`[data-sq="${anim.f}"]`),b=$('bd').querySelector(`[data-sq="${anim.t}"]`),pc=b&&b.querySelector('.pc');
   if(a&&pc){const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();pc.style.transform=`translate(${ra.left-rb.left}px,${ra.top-rb.top}px)`;pc.getBoundingClientRect();pc.style.transition='transform .16s ease-out';pc.style.transform=''}anim=null}
  $('msg').innerHTML=promo?'Promote to: '+'qrbn'.split('').map(x=>`<button class="tb" data-a="promo" data-v="${x}">${{q:'Queen',r:'Rook',b:'Bishop',n:'Knight'}[x]}</button>`).join(''):(errm?`<span class="err">${esc(errm)}</span>`:`<span class="dg${calc||botBusy?' sp':''}"></span>${esc(msg||status())}`);drawAr();bar()}
-function renderHd(){$('hd').innerHTML=`<div class="hin"><b class="brand">VANTAGE</b><nav>${[['home','Home'],['an','Analysis'],['practice','Play'],['coach','Coach'],['labs','Labs'],['train','Training'],['open','Openings'],['endg','Endgames'],['review','Review'],['prog','Progress'],['saved','Saved']].map(([k,t])=>`<a class="${view==k?'on':''}" data-a="view" data-v="${k}">${t}</a>`).join('')}<a data-a="settings">Settings</a></nav></div>`}
+function renderHd(){$('hd').innerHTML=`<div class="hin"><b class="brand">VANTAGE</b><nav>${[['home','Home'],['an','Analysis'],['practice','Play'],['coach','Coach'],['labs','Labs'],['train','Training'],['open','Openings'],['endg','Endgames'],['review','Review'],['prog','Progress'],['saved','Saved']].map(([k,t])=>`<a class="${view==k?'on':''}" data-a="view" data-v="${k}">${ic(k)}${t}</a>`).join('')}<a data-a="settings">Settings</a></nav></div>`}
 function renderTbar(){const g=G(),b=(a,t,d,c)=>`<button class="tb${c?' '+c:''}" data-a="${a}"${d?' disabled':''}>${t}</button>`;let h='';
- if(BOV())h=b('bo_undo','↶ Undo',false)+b('bo_reset','Reset',false)+b('flip','⇅ Flip');else if(view=='an'&&!ed)h=b(calc?'stop':'analyze',calc?'■ Stop':'▶ Analyze',false,'pri')+b('undo','↶ Undo',g.ix==0)+b('redo','↷ Redo',g.ix>=g.st.length-1)+b('flip','⇅ Flip')+b('edit','✎ Edit position');
- else if(view=='an')h=b('erase','✕ Erase',false,pal=='x'?'on':'')+b('eclear','Clear')+b('ekings','Kings only')+b('estart','Start position')+b('flip','⇅ Flip');
- else if(view=='practice')h=b('pnew','New game',false,'pri')+b('ptake','↶ Undo',botBusy||GP.ix==0)+b('flip','⇅ Flip');else h=b('flip','⇅ Flip');$('tbar').innerHTML=h;
+ if(BOV())h=b('bo_undo',ic('undo')+'Undo',false)+b('bo_reset','Reset',false)+b('flip',ic('flip')+'Flip');else if(view=='an'&&!ed)h=b(calc?'stop':'analyze',calc?ic('stop')+'Stop':ic('play')+'Analyze',false,'pri')+b('undo',ic('undo')+'Undo',g.ix==0)+b('redo',ic('redo')+'Redo',g.ix>=g.st.length-1)+b('flip',ic('flip')+'Flip')+b('edit',ic('edit')+'Edit position');
+ else if(view=='an')h=b('erase',ic('erase')+'Erase',false,pal=='x'?'on':'')+b('eclear','Clear')+b('ekings','Kings only')+b('estart','Start position')+b('flip',ic('flip')+'Flip');
+ else if(view=='practice')h=b('pnew','New game',false,'pri')+b('ptake',ic('undo')+'Undo',botBusy||GP.ix==0)+b('flip',ic('flip')+'Flip');else h=b('flip',ic('flip')+'Flip');$('tbar').innerHTML=h;
  $('tray').hidden=!(ed&&view=='an');if(ed&&view=='an')$('tray').innerHTML='KQRBNPkqrbnp'.split('').map(p=>`<button class="tp${pal==p?' on':''}" data-tray="${p}">${gl(p)}</button>`).join('')}
 function panAn(){const s0=GA.st[GA.ix],s=anPos(s0),asOther=s!==s0,e=endMsg(s0),sg=s.t=='w'?1:-1,side=s.t=='w'?'White':'Black',op=opening();
  let h=`<div class="head"><b>Engine analysis</b><span class="mut">${esc(op)}</span></div>${asideHtml()}`;
@@ -571,16 +616,16 @@ function panAn(){const s0=GA.st[GA.ix],s=anPos(s0),asOther=s!==s0,e=endMsg(s0),s
  const ms=legal(s),F=Math.min(focus,an.top.length-1),c=an.top[F],pn=NM[s.b[c.m.f].toLowerCase()],n=mk(s,c.m),ln=legal(n),v=c.sc*sg,pv=c.pv&&c.pv.length>1?pvSan(s,c.pv):'',rs=F==0&&S.rep&&c.replies&&c.replies[0]?c.replies[0]:null,w=Math.round(100/(1+Math.exp(-v/250)));
  h+=`<div class="lab">${F?'Alternative':'Best move'} for ${side}</div><div class="mvbig">${sanF(s,lm(s,c.m),ms)}</div><div class="sub">${cap(pn)} from ${sqn(c.m.f)} to ${sqn(c.m.t)}</div>
  <div class="evrow"><b>${fmt(v)}</b><span>${Math.abs(v)<25?'Equal position':(v>0?'White':'Black')+(Math.abs(v)>300?' is winning':' is better')}</span></div><div class="wb"><i style="width:${w}%"></i></div><div class="wl"><span>White ${w}%</span><span>Black ${100-w}%</span></div>
- <div class="lab">Why</div><p>${expl(s,c)}</p>${pv?`<div class="lab">Principal variation</div><div class="pv">${pv}</div>`:''}${rs?`<div class="lab">Expected reply at ${S.oppElo} Elo</div><div class="chips"><span class="chip">${sanF(n,lm(n,rs.m),ln)}</span></div>`:''}
+ <div class="lab">Why</div><p>${expl(s,c)}</p>${pv?`<div class="lab">Principal variation</div><div class="pv">${pv}</div>`:''}${rs?`<div class="lab">Likely engine reply</div><div class="chips"><span class="chip">${sanF(n,lm(n,rs.m),ln)}</span></div>`:''}
  <div class="btns" style="margin-top:12px">${asOther?'<p class="mut">This is the other side’s move, shown for study. Choose "Side to move" to play it.</p>':'<button class="b pri" data-a="playc" data-v="${F}">Play this move</button>'}</div>`;
- if(S.cands>1)h+=`<div class="lab">Candidate moves</div>${an.top.slice(0,S.cands).map((x,i)=>`<div class="cand${i==F?' on':''}" data-a="focus" data-v="${i}"><span class="ct"><b>${sanF(s,lm(s,x.m),ms)}</b><span class="mut">${i?'Alternative':'Engine’s choice'}${why(s,x)[0]?' · '+why(s,x)[0]:''}</span></span><b>${fmt(x.sc*sg)}</b></div>`).join('')}`;
+ if(S.cands>1)h+=`<div class="lab">Candidate lines</div>${an.top.slice(0,S.cands).map((x,i)=>{const pv=x.pv&&x.pv.length?pvSan(s,x.pv):'',gap=i?((x.sc-an.top[0].sc)*sg/100):0;return `<div class="cand${i==F?' on':''}" data-a="focus" data-v="${i}"><span class="ct"><span class="rk${i?'':' top'}">${i+1}</span><b>${sanF(s,lm(s,x.m),ms)}</b><span class="mut">${i?'Alternative · '+gap.toFixed(2)+' vs best':'Best line'} · depth ${an.d}</span><span class="pv2">${esc(pv)}</span></span><b>${fmt(x.sc*sg)}</b></div>`}).join('')}<div class="btns" style="margin-top:8px"><button class="b" data-a="playline" data-v="${F}">Play line ${F+1} on the board</button></div>`;
  return h+`<details><summary>Position notes</summary><ul>${facts(s).t.slice(0,8).map(x=>`<li>${x}</li>`).join('')}</ul></details><p class="mut">Depth ${an.d} · ${an.nodes.toLocaleString()} nodes · ${Math.round(an.nodes/Math.max(1,an.ms))}k nps</p>`+optsHtml()}
 const eloHtml=()=>`<div class="lab">Opponent strength: <b id="oev">${S.oppElo}</b> Elo</div><input id="oelo" type="range" min="100" max="3000" step="50" value="${S.oppElo}"><div class="seg wrap">${[['Beginner',500],['Casual',1000],['Club',1500],['Advanced',2000],['Master',2600],['Max',3000]].map(([t,e])=>`<button class="${S.oppElo==e?'on':''}" data-a="oel" data-v="${e}">${t}</button>`).join('')}</div>
  <p class="mut">The expected reply and Play out follow this strength (shallower search, evaluation noise and slips at lower levels; about right, not calibrated). The best move above always comes from the full-strength engine.</p><div class="btns"><button class="b" data-a="${simOn?'stopout':'playout'}">${simOn?'■ Stop':'Play out 20 moves for both sides at '+S.oppElo+' Elo'}</button></div>`;
 function playOut(){if(view!='an'||ed||simOn)return;simOn=true;const tok=++simTok;let n=0;
  const fin=()=>{simOn=false;if(tok===simTok)after();else all()},step=()=>{const g=GA,s=g.st[g.ix];if(tok!==simTok||view!='an'||ed)return;if(endMsg(s)||n>=20||g.ix!=g.st.length-1){fin();return}n++;
   run({type:'bot',fen:fen(s),elo:S.oppElo,p:'Balanced',ms:400}).then(r=>{if(tok!==simTok||fen(GA.st[GA.ix])!==fen(s))return;if(commit(GA,r.m)){sel=-1;tg=[];an=null;seq++;calc=false;all();step()}else fin()}).catch(()=>{fin()})};step();all()}
-const optsHtml=()=>`${eloHtml()}<div class="row mut" style="margin-top:10px"><label><input type="checkbox" data-o="auto"${S.auto?' checked':''}> Auto-analyze</label><label><input type="checkbox" data-o="arrows"${S.arrows?' checked':''}> Arrows</label><label><input type="checkbox" data-o="rep"${S.rep?' checked':''}> Expected reply</label></div>`;
+const optsHtml=()=>`<div class="row mut" style="margin-top:10px"><label><input type="checkbox" data-o="auto"${S.auto?' checked':''}> Auto-analyze</label><label><input type="checkbox" data-o="arrows"${S.arrows?' checked':''}> Arrows</label><label><input type="checkbox" data-o="rep"${S.rep?' checked':''}> Expected reply</label></div>`;
 function panPr(){const end=GP.st[GP.st.length-1],e=endMsg(end),seg=(a,o,cur_)=>`<div class="seg${o.length>3?' wrap':''}">${o.map(([t,x])=>`<button class="${cur_==x?'on':''}" data-a="${a}" data-v="${x}">${t}</button>`).join('')}</div>`;
  return`<div class="head"><b>Practice vs VANTAGE</b></div><p class="mut">Play a game against the computer. Hints are off in this mode.</p>${e?`<p class="strong">${esc(e)}</p>`:''}
  <div class="lab">Strength: <b id="ev">${cfg.elo}</b> Elo</div><input id="elo" type="range" min="100" max="3000" step="50" value="${cfg.elo}">${seg('elo',[['Beginner',500],['Casual',1000],['Club',1500],['Advanced',2000],['Master',2600],['Max',3000]],cfg.elo)}
@@ -597,11 +642,11 @@ function renderPan(){const el=$('pan');el.innerHTML=panFor()||(view=='review'?rv
 function histHtml(g){let n=g.st[0].n,i=0,h='';const cell=k=>`<span class="mvc${g.ix==k+1?' cur':''}" data-a="go" data-v="${k+1}">${g.sn[k]}</span>`;if(g.st[0].t=='b'&&g.sn.length){h+=`<div class="mr"><span class="mn">${n}.</span><span class="mn">…</span>${cell(0)}</div>`;i=1;n++}
  for(;i<g.sn.length;i+=2,n++)h+=`<div class="mr"><span class="mn">${n}.</span>${cell(i)}${i+1<g.sn.length?cell(i+1):'<span></span>'}</div>`;return h||'<p class="mut">No moves yet.</p>'}
 function renderHist(){const el=$('hist'),g=G();if(BOV()||view=='home'||view=='prog'){el.innerHTML='';return}if(view=='review'){el.innerHTML=renderPosRv();return}if(view=='saved'){el.innerHTML=recentL();return}if(ed){el.innerHTML='';return}
- const nav=`<span class="nav"><button class="tb" data-a="go" data-v="s">⏮</button><button class="tb" data-a="go" data-v="p">◀</button><button class="tb" data-a="go" data-v="n">▶</button><button class="tb" data-a="go" data-v="e">⏭</button></span>`;
+ const nav=`<span class="nav"><button class="tb" data-a="go" data-v="s" aria-label="First move">${ic('first')}</button><button class="tb" data-a="go" data-v="p" aria-label="Previous move">${ic('prev')}</button><button class="tb" data-a="go" data-v="n" aria-label="Next move">${ic('next')}</button><button class="tb" data-a="go" data-v="e" aria-label="Last move">${ic('last')}</button></span>`;
  el.innerHTML=`<div class="head"><b>Moves</b>${nav}</div><div class="mlist">${histHtml(g)}</div><details><summary>Game tools</summary><div class="tools2"><div class="lab">FEN</div><div class="fenrow"><input id="fen" type="text" value="${fen(cur())}" spellcheck="false"><button class="b" data-a="loadfen">Load</button><button class="b" data-a="copyfen">Copy</button></div>
  <div class="lab">PGN</div><textarea id="pgn2" spellcheck="false" placeholder="Paste a PGN to import, or press Export">${''}</textarea><div class="btns" style="margin-top:8px"><button class="b" data-a="pgnimp">Import PGN</button><button class="b" data-a="pgnexp">Export PGN</button></div>
  <div class="btns" style="margin-top:8px"><button class="b" data-a="${view=='practice'?'pnew':'newgame'}">New game</button>${view=='an'?'<button class="b" data-a="reset">Reset position</button><button class="b" data-a="psave">Save position</button>':''}</div></div></details>`}
-function all(){theme();render();renderHd();renderTbar();renderPan();renderHist();renderSt();renderBN()}
+function all(){RHset();theme();$('landing').hidden=view!='home';$('mainx').hidden=view=='home';document.querySelector('.ft').hidden=view=='home';if(view=='home')renderLanding();render();renderHd();renderTbar();renderPan();renderHist();document.body.dataset.hist=$('hist').innerHTML.trim()?'1':'0';renderSt();renderBN()}
 // ---- input ----
 function editDown(e,q){if(pal){ed.b[q]=pal=='x'?0:pal;render();renderPan();return}const p=ed.b[q];if(p){drag={q,x:e.clientX,y:e.clientY,g:null,p,was:sel==q};sel=q;render()}else if(sel>=0){const f=sel;ed.b[q]=ed.b[f];ed.b[f]=0;sel=-1;render();renderPan()}}
 $('bd').addEventListener('pointerdown',e=>{const el=e.target.closest('.sq');if(!el)return;const q=+el.dataset.sq;
@@ -617,7 +662,7 @@ document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
  if(a=='view')setView(v);else if(a=='settings'){tmp={...S};stOpen=true;renderSt()}else if(a=='stx'){stOpen=false;renderSt()}
  else if(a=='sv'){tmp[el.dataset.k]=isNaN(v)?v:+v;renderSt()}else if(a=='sts'){const dd=tmp.depth!=S.depth||tmp.cands!=S.cands||tmp.ms!=S.ms;S={...tmp};sv();stOpen=false;if(dd)an=null;all();if(dd&&view=='an'&&S.auto)sched()}
- else if(a=='flip'){flip=!flip;all()}else if(a=='analyze')analyze();else if(a=='aside'){ASIDE=v;an=null;seq++;calc=false;all();analyze()}else if(a=='stop')stop();
+ else if(a=='flip'){flip=!flip;all()}else if(a=='analyze')analyze();else if(a=='playline'){const c=an&&ok()&&an.top[+v];if(c){let n=0;for(const x of c.pv||[]){const m=lm(GA.st[GA.ix],x);if(!m)break;commit(GA,m);n++}if(n)after()}}else if(a=='aside'){ASIDE=v;an=null;seq++;calc=false;all();analyze()}else if(a=='stop')stop();
  else if(a=='undo')go(GA.ix-1);else if(a=='redo')go(GA.ix+1);
  else if(a=='go'){const g=G();go(v=='s'?0:v=='e'?g.st.length-1:v=='p'?g.ix-1:v=='n'?g.ix+1:+v)}
  else if(a=='playc')playCand(+v);else if(a=='focus'){focus=+v;all()}
@@ -843,7 +888,20 @@ function renderSt(){if(!stOpen){$('st').innerHTML='';return}
  ${sec('Display',seg('arrows','Arrows',[[1,'On'],[0,'Off']])+seg('theme','Theme',[['dark','Dark'],['light','Light'],['system','System']])+seg('snd','Move sounds',[[1,'On'],[0,'Off']]))}
  ${sec('Data & tools',`<div class="btns"><button class="b" data-a="clearsaved">${CSA?'Confirm: delete saved positions':'Delete saved positions'}</button><button class="b${PRA?' dng':''}" data-a="resetprog">${PRA?'Confirm: clear progress':'Clear progress'}</button></div><div class="btns" style="margin-top:8px"><button class="b" data-a="testrun">Run self-test</button></div><div id="tr" class="mut" style="margin-top:8px"></div><p class="mut">Everything is stored in this browser only.</p>`)}
  <div class="btns" style="margin-top:18px"><button class="b" data-a="stx">Cancel</button><button class="b pri" data-a="sts">Save settings</button></div><p class="mut fp">Study and practice tool. Not for use in live or rated games against other people.</p></div></div>`}
-function renderBN(){const el=$('bnav');if(!el)return;el.innerHTML=[['an','Analyse'],['practice','Play'],['coach','Coach'],['train','Train'],['home','Home']].map(([k,t])=>`<a class="${view==k?'on':''}" data-a="view" data-v="${k}">${t}</a>`).join('')}
+
+const ICO={home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',an:'<circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',practice:'<path d="M8 5v14l11-7z"/>',coach:'<path d="M4 5h16v11H9l-5 4z"/>',labs:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',train:'<path d="M4 4h16v16H4z"/><path d="M9 9l6 3-6 3z"/>',open:'<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>',endg:'<path d="M5 20V8l7-5 7 5v12"/><path d="M9 20v-6h6v6"/>',review:'<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',saved:'<path d="M6 3h12v18l-6-4-6 4z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'};
+Object.assign(ICO,{undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',flip:'<path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',erase:'<path d="M6 6l12 12M18 6L6 18"/>',first:'<path d="M6 5v14M18 5l-8 7 8 7z"/>',prev:'<path d="M15 5l-8 7 8 7z"/>',next:'<path d="M9 5l8 7-8 7z"/>',last:'<path d="M18 5v14M6 5l8 7-8 7z"/>'});
+const ic=k=>ICO[k]?`<svg class="ni" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`:'';
+function miniBoard(f){const b=parse(f).b;let h='<div class="mini" aria-label="Example position">';for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=r*16+c,p=b[q];h+=`<div class="mq ${(r+c)%2?'d':'l'}">${p?gl(p):''}</div>`}return h+'</div>'}
+function renderLanding(){const rec=lsGet('vantage.recent',[]).slice(0,3),sv=lsGet('vantage.saved',[]).slice(0,3),feat=[['Analysis','Set up any position or play out a game. The engine gives the best move, the reasons and the likely reply.'],['Evaluations','Centipawn scores, mate detection and a live evaluation bar, from VANTAGE Core running in a background worker.'],['Candidate lines','Up to three ranked lines with their principal variations. Play any line on the board in one step.'],['Practice opponents','Play the computer at a chosen strength and style. Practice games are separate from analysis.'],['Game review','Paste a PGN and rate every move, with an evaluation graph and loss chart.'],['VANTAGE Coach','Ask questions about the current position. Answers come from the board and the engine.'],['VANTAGE Labs','Try moves on a separate board and compare two variations side by side.']];
+ const card=(t,d)=>`<div class="fc"><b>${t}</b><span>${d}</span></div>`;
+ const rl=rec.length?rec.map((x,i)=>`<button class="rrow" data-a="rcload" data-v="${i}"><span class="fenl">${esc(x.f)}</span><span class="go">Open</span></button>`).join(''):'<p class="empty">Positions you analyse appear here.</p>';
+ const sl=sv.length?sv.map((x,i)=>`<button class="rrow" data-a="svload" data-v="${i}"><span>${esc(x.n)}</span><span class="go">Open</span></button>`).join(''):'<p class="empty">Save a position from Analysis or Labs and it will appear here.</p>';
+ $('landing').innerHTML=`<div class="hero2"><div class="hcopy"><p class="eyebrow">Chess analysis</p><h1 class="wm">VANTAGE</h1><p class="tag2">SEE THE POSITION. UNDERSTAND THE GAME.</p><p class="lead">Analyse any position with an engine that shows its best move, the lines behind it and the reasons. Then practise, review your games and train.</p><div class="ctas"><button class="b pri big" data-a="view" data-v="an">Analyse a position</button><button class="b big" data-a="view" data-v="practice">Play the computer</button></div></div><div class="hvis">${miniBoard('r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4')}<p class="cap">A Ruy Lopez position. Open it in Analysis to see the engine's lines.</p></div></div>
+ <section class="lsec"><div class="lh"><span class="eyebrow">What VANTAGE does</span></div><div class="fgrid">${feat.map(([t,d])=>card(t,d)).join('')}</div></section>
+ <section class="lsec two"><div><div class="lh"><span class="eyebrow">Recent positions</span></div>${rl}</div><div><div class="lh"><span class="eyebrow">Saved positions</span></div>${sl}</div></section>
+ <footer class="lfoot">VANTAGE is a study and practice tool. Engine help is for analysis and practice, not for live or rated games against other people.</footer>`}
+function renderBN(){const el=$('bnav');if(!el)return;el.innerHTML=[['an','Analyse'],['practice','Play'],['coach','Coach'],['train','Train'],['home','Home']].map(([k,t])=>`<a class="${view==k?'on':''}" data-a="view" data-v="${k}">${ic(k)}${t}</a>`).join('')}
 
 all();if(S.auto)sched();
 </script></body></html>
