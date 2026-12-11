@@ -271,6 +271,8 @@ nav a{display:inline-flex;align-items:center}
 
 .tb .ni,.b .ni{width:15px;height:15px;margin-right:6px;vertical-align:-3px}.nav .tb .ni{margin:0}
 @media(min-width:1180px){body[data-hist="0"] .grid{grid-template-columns:minmax(0,1fr) minmax(330px,420px)}body[data-hist="0"] .bcol{grid-column:1}body[data-hist="0"] #pan{grid-column:2}}
+.phcard{border:1px solid var(--vt-line);border-radius:12px;padding:16px;margin:0 0 14px;display:flex;flex-direction:column;gap:5px;background:var(--vt-raised)}.phcard b{font-size:16px;font-weight:650}.mvl{line-height:1.9;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:var(--vt-text-2)}
+.pgl{display:flex;flex-direction:column;border:1px solid var(--vt-line);border-radius:10px;overflow:hidden}.pgm{display:grid;grid-template-columns:34px 56px 1fr;gap:4px 8px;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--vt-line);font-size:13.5px}.pgm:last-child{border-bottom:0}.pgm .pn{color:var(--vt-text-3);font-variant-numeric:tabular-nums}.pgm b{font-weight:620}.pgm .mut{font-size:12.5px;line-height:1.45}.pgm.done{opacity:.55}.pgm.next{background:var(--vt-raised)}.pgm.next b{color:var(--vt-text)}
 </style></head><body data-t="dark" data-bt="grey"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ddd7c6"/></linearGradient><linearGradient id="gk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5f6269"/><stop offset="1" stop-color="#202226"/></linearGradient></defs></svg>
 <header id="hd"></header>
 <section id="landing" class="land" hidden></section><main id="mainx"><div class="grid"><section class="bcol"><div class="tbar" id="tbar"></div>
@@ -506,7 +508,7 @@ async function rvRun(){if(!R||rvBusy)return;rvBusy=true;rvCancel=false;rvMsg='';
   if(!rvCancel){classify();R.done=true;stats.reviews.push({t:Date.now(),n:R.mv.length,bl:R.cl.filter(c=>c=='blunder').length,mi:R.cl.filter(c=>c=='mistake').length});stSave()}}catch(e){rvMsg='Review failed: '+((e&&e.message)||'engine error')}rvBusy=false;all()}
 function rvCtl(){return`<div class="lab" style="margin-top:0">Paste a PGN</div><textarea id="pgn" spellcheck="false" placeholder="1. e4 e5 2. Nf3 Nc6 ...">${R?esc(pgnOut(R)):''}</textarea>${rvMsg?`<p class="mut" style="color:#d05a5a">${esc(rvMsg)}</p>`:''}
  <div class="btns" style="margin-top:10px"><button class="b" data-a="pgnload">Load PGN</button><button class="b" data-a="pgnsample">Sample game</button></div>
- <div class="btns" style="margin-top:8px">${rvBusy?'<button class="b pri" data-a="rvstop">■ Stop</button>':`<button class="b pri" data-a="rvrun"${R?'':' disabled'}>Review game</button>`}<button class="b" data-a="rvopen"${R?'':' disabled'}>Open in Analyze</button></div>`}
+ <div class="btns" style="margin-top:8px">${rvBusy?'<button class="b pri" data-a="rvstop">'+ic('stop')+'Stop</button>':`<button class="b pri" data-a="rvrun"${R?'':' disabled'}>Review game</button>`}<button class="b" data-a="rvopen"${R?'':' disabled'}>Open in Analyze</button></div>`}
 function rvAn(){if(!R)return'<p class="mut">Load a PGN to review a game move by move. Every move is compared with the engine’s best move.</p>';
  if(rvBusy)return`<div class="lab" style="margin:0">Analysing position ${R.rv.length} of ${R.mv.length+1}…</div><div class="wb"><i style="width:${Math.round(100*R.rv.length/(R.mv.length+1))}%"></i></div>`;
  if(!R.done)return`<p class="mut">Loaded ${R.mv.length} moves. Press “Review game” to analyse every position (about 0.4 s each).</p>`;
@@ -516,7 +518,7 @@ function rvMove(k){const a=R.rv[k-1],b=R.rv[k],s=R.st[k-1],c=R.cl[k-1],loss=R.lo
  <div class="rvr"><div><span class="mut">Engine best</span><b>${c=='best'?R.sn[k-1]:bs}</b></div><div><span class="mut">Before</span><b>${fmt(a.sc*w)}</b></div><div><span class="mut">After</span><b>${fmt(-b.sc*w)}</b></div><div><span class="mut">Loss</span><b>${(loss/100).toFixed(2)}</b></div></div>
  <p>${c=='best'?'This matches the engine’s top choice.':`The engine preferred <b>${bs}</b>. ${R.sn[k-1]} gives up about ${(loss/100).toFixed(1)} pawns of evaluation.${Math.abs(a.sc)>MATE-300?' The engine saw a forced mate here.':''}`}</p>
  ${c!='best'?`<p><b>Suggested improvement:</b> ${bs}${bits.length?' — it '+bits.join('; '):''}.</p>`:''}
- <div class="btns"><button class="b" data-a="rvgo" data-v="${k-1}">←</button><button class="b" data-a="rvgo" data-v="${k+1}">→</button></div>`}
+ <div class="btns"><button class="b" data-a="rvgo" data-v="${k-1}" aria-label="Previous">${ic('prev')}</button><button class="b" data-a="rvgo" data-v="${k+1}" aria-label="Next">${ic('next')}</button></div>`}
 function svgEval(){const W=600,H=200,p=36,n=R.rv.length,ev=R.rv.map((r,i)=>Math.max(-600,Math.min(600,(r.sc||0)*(R.st[i].t=='w'?1:-1)))),X=i=>p+i*(W-p-12)/Math.max(1,n-1),Y=v=>H/2-v/600*(H/2-14);
  const grid=[-600,-300,0,300,600].map(v=>`<line x1="${p}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" class="${v==0?'zero':'g'}"/><text x="4" y="${Y(v)+4}" class="ax">${v>0?'+':''}${(v/100).toFixed(0)}</text>`).join('');
  const area=`M${X(0)},${Y(0)} `+ev.map((v,i)=>`L${X(i)},${Y(v)}`).join(' ')+` L${X(n-1)},${Y(0)} Z`;
@@ -621,7 +623,7 @@ function panAn(){const s0=GA.st[GA.ix],s=anPos(s0),asOther=s!==s0,e=endMsg(s0),s
  if(S.cands>1)h+=`<div class="lab">Candidate lines</div>${an.top.slice(0,S.cands).map((x,i)=>{const pv=x.pv&&x.pv.length?pvSan(s,x.pv):'',gap=i?((x.sc-an.top[0].sc)*sg/100):0;return `<div class="cand${i==F?' on':''}" data-a="focus" data-v="${i}"><span class="ct"><span class="rk${i?'':' top'}">${i+1}</span><b>${sanF(s,lm(s,x.m),ms)}</b><span class="mut">${i?'Alternative · '+gap.toFixed(2)+' vs best':'Best line'} · depth ${an.d}</span><span class="pv2">${esc(pv)}</span></span><b>${fmt(x.sc*sg)}</b></div>`}).join('')}<div class="btns" style="margin-top:8px"><button class="b" data-a="playline" data-v="${F}">Play line ${F+1} on the board</button></div>`;
  return h+`<details><summary>Position notes</summary><ul>${facts(s).t.slice(0,8).map(x=>`<li>${x}</li>`).join('')}</ul></details><p class="mut">Depth ${an.d} · ${an.nodes.toLocaleString()} nodes · ${Math.round(an.nodes/Math.max(1,an.ms))}k nps</p>`+optsHtml()}
 const eloHtml=()=>`<div class="lab">Opponent strength: <b id="oev">${S.oppElo}</b> Elo</div><input id="oelo" type="range" min="100" max="3000" step="50" value="${S.oppElo}"><div class="seg wrap">${[['Beginner',500],['Casual',1000],['Club',1500],['Advanced',2000],['Master',2600],['Max',3000]].map(([t,e])=>`<button class="${S.oppElo==e?'on':''}" data-a="oel" data-v="${e}">${t}</button>`).join('')}</div>
- <p class="mut">The expected reply and Play out follow this strength (shallower search, evaluation noise and slips at lower levels; about right, not calibrated). The best move above always comes from the full-strength engine.</p><div class="btns"><button class="b" data-a="${simOn?'stopout':'playout'}">${simOn?'■ Stop':'Play out 20 moves for both sides at '+S.oppElo+' Elo'}</button></div>`;
+ <p class="mut">The expected reply and Play out follow this strength (shallower search, evaluation noise and slips at lower levels; about right, not calibrated). The best move above always comes from the full-strength engine.</p><div class="btns"><button class="b" data-a="${simOn?'stopout':'playout'}">${simOn?ic('stop')+'Stop':'Play out 20 moves for both sides at '+S.oppElo+' Elo'}</button></div>`;
 function playOut(){if(view!='an'||ed||simOn)return;simOn=true;const tok=++simTok;let n=0;
  const fin=()=>{simOn=false;if(tok===simTok)after();else all()},step=()=>{const g=GA,s=g.st[g.ix];if(tok!==simTok||view!='an'||ed)return;if(endMsg(s)||n>=20||g.ix!=g.st.length-1){fin();return}n++;
   run({type:'bot',fen:fen(s),elo:S.oppElo,p:'Balanced',ms:400}).then(r=>{if(tok!==simTok||fen(GA.st[GA.ix])!==fen(s))return;if(commit(GA,r.m)){sel=-1;tg=[];an=null;seq++;calc=false;all();step()}else fin()}).catch(()=>{fin()})};step();all()}
@@ -702,6 +704,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
  else if(a=='lcopy'){try{navigator.clipboard.writeText(fen(BOS.labs.s));LBOK='FEN copied.'}catch(x){LBOK='Copy not available here; select the FEN text instead.'}all()}
  else if(a=='cclear'){CH=[];renderPan()}
  else if(a=='clearsaved'){if(CSA){lsSet('vantage.saved',[]);CSA=false}else CSA=true;renderSt()}
+ else if(a=='phopen'){setView('phantom')}else if(a=='phresp'){const B=BOS.phantom;B.resp=v;B.mode='learn';PHMSG='';all()}else if(a=='phfirst')phFirst();else if(a=='phnext')phNext();else if(a=='phblack')phBlack();else if(a=='phengine')phEngine();else if(a=='phreset')phReset();else if(a=='phtrain')phStartTrain(v);
  else if(a=='testrun')runTests()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='osr'){OXQ=t.value;$('olist').innerHTML=olistHtml();return}if(t.id=='va'){LBV.a=t.value;return}if(t.id=='vb'){LBV.b=t.value;return}if(t.id=='elo'){cfg.elo=+t.value;$('ev').textContent=t.value}if(t.id=='ps')cfg.p=t.value;if(t.id=='oelo'){S.oppElo=+t.value;$('oev').textContent=t.value;sv();clearTimeout(eloT);eloT=setTimeout(()=>{an=null;seq++;all();if(S.auto&&view=='an')sched()},600)}
  if(t.id=='ep'&&ed){const m=/^[a-h][36]$/.exec(t.value.trim());ed.ep=m?(t.value.trim().charCodeAt(0)-97)+(8-+t.value.trim()[1])*16:-1}
@@ -770,7 +773,7 @@ function panCoach(){const s=GA.st[GA.ix];return`<div class="head"><b>VANTAGE Coa
  <p class="mut">You can say "explain like I'm 1500" to change the level. Move pieces on the board and the coach follows.</p>`}
 
 // ===== VANTAGE 3.0 part 2: Home, Labs, Training, Openings, Endgames, Progress =====
-const BOV=()=>['labs','train','endg','open'].includes(view);
+const BOV=()=>['labs','train','endg','open','phantom'].includes(view);
 let BOS={labs:null,train:null,endg:null,open:null},TRCAT='all',TRS=null,OXQ='',OXI=-1,OPM='',EGI=-1,EGM='',EGT=0,LBRES2='',LBMSG='',LBTOK=0,PRA=false,LBV={a:'Nf3 d5 d4 Nf6',b:'e4 e5 Nf3 Nc6 Bc4'};
 stats.endg=stats.endg||[];stats.open=stats.open||[];stats.puz=stats.puz||[];stats.reviews=stats.reviews||[];
 BOS.labs={s:parse(START),u:[],base:START};BOS.endg={s:parse(START),u:[]};BOS.open={s:parse(START),u:[],tok:[]};
@@ -781,10 +784,10 @@ const FAMOF=line=>line.startsWith('e4 e5')?FAM.e4e5:line.startsWith('e4')?FAM.e4
 function explain(s,m){return sanF(s,m,legal(s))+': '+NM[s.b[m.f].toLowerCase()]+' from '+sqn(m.f)+' to '+sqn(m.t)+(m.cap?', capturing the '+NM[m.cap.toLowerCase()]:'')+(inCheck(mk(s,m))?', giving check':'')+'.'}
 function bestTxt(s,e){const m=legal(s).find(x=>uci(x)==e[5]);return m?sanF(s,m,legal(s)):'—'}
 // ---- shared board for the new sections ----
-function boUndo(){const B=BOS[view];if(!B||!B.u.length)return;B.s=B.u.pop();if(view=='open'&&B.tok.length)B.tok.pop();sel=-1;tg=[];all()}
+function boUndo(){const B=BOS[view];if(!B||!B.u.length)return;if(view=='phantom'){B.s=B.u.pop();B.sn.pop();B.ply--;PHMSG='';sel=-1;tg=[];all();return}B.s=B.u.pop();if(view=='open'&&B.tok.length)B.tok.pop();sel=-1;tg=[];all()}
 function boClick(q){const B=BOS[view];if(!B)return;const s=B.s;
  if(sel>=0&&tg.includes(q)){const ms=legal(s).filter(m=>m.f==sel&&m.t==q),m=ms.find(x=>!x.pr||x.pr.toLowerCase()=='q')||ms[0];
-  if(m){if(view=='train')trainTry(s,m);else if(view=='open')openTry(s,m);else if(view=='endg'&&EGI>=0)endgTry(s,m);else{B.u.push(s);B.s=mk(s,m)}sel=-1;tg=[];all();return}}
+  if(m){if(view=='train')trainTry(s,m);else if(view=='open')openTry(s,m);else if(view=='phantom')phMove(s,m);else if(view=='endg'&&EGI>=0)endgTry(s,m);else{B.u.push(s);B.s=mk(s,m)}sel=-1;tg=[];all();return}}
  const p=s.b[q];if(p&&(p<'a')==(s.t=='w')){sel=q;tg=legal(s).filter(m=>m.f==q).map(m=>m.t)}else{sel=-1;tg=[]}all()}
 // ---- Labs ----
 function labsFen(f){try{if(f.trim().split(/\s+/)[0].split('/').length!=8)throw 0;const s=parse(f),e=validate(s);if(e){LBMSG=e;all();return}BOS.labs={s,u:[],base:fen(s)};LBMSG='';LBRES2='';sel=-1;tg=[];all()}catch(x){LBMSG='That FEN could not be read.';all()}}
@@ -830,7 +833,7 @@ function odetHtml(){if(OXI<0)return'<p class="mut">Choose an opening to load it 
  return `<div class="lab" style="margin-top:14px">${esc(o[0])}</div><p>${esc(o[2])}</p><p class="mut">${esc(FAMOF(o[1]))}</p>
  <div class="lab">Continuations in this list after ${tok.length?esc(tok.join(' ')):'the start'}</div>${cont.length?cont.map(c=>`<span class="chip">${esc(c)}</span>`).join(' '):'<p class="mut">No further lines in this list.</p>'}
  ${OPM?`<p class="mut" style="margin-top:8px">${esc(OPM)}</p>`:''}<div class="btns" style="margin-top:10px"><button class="b" data-a="oopen" data-v="${OXI}">Back to this opening’s start</button></div>`}
-function panOpen(){return `<div class="head"><b>Opening Explorer</b></div><p class="mut">Built-in list of common lines, not a full database. Theory here is separate from engine recommendations.</p>
+function panOpen(){return `<div class="head"><b>Opening Explorer</b></div>${phEntry()}<p class="mut">Built-in list of common lines, not a full database. Theory here is separate from engine recommendations.</p>
  <input id="osr" type="text" placeholder="Search by name, e.g. Sicilian" value="${esc(OXQ)}" autocomplete="off"><div id="olist" class="olist">${olistHtml()}</div><div id="odet">${odetHtml()}</div>`}
 // ---- Endgame Lab ----
 function endgTry(s,m){const e=EGS[EGI],n=mk(s,m),my=s.t,B=BOS.endg;B.u.push(s);B.s=n;const tok=++EGT,em=endMsg(n);
@@ -845,8 +848,8 @@ function panEndg(){return `<div class="head"><b>Endgame Lab</b></div><p class="m
  ${EGI>=0?`<p class="strong" style="margin-top:12px">${esc(EGS[EGI][1])}</p><p>${esc(EGM)}</p><div class="btns"><button class="b" data-a="ehint">Show best move</button><button class="b" data-a="eopen" data-v="${EGI}">Restart ending</button></div>`:'<p class="mut">Choose an ending to load it.</p>'}`}
 // ---- Progress ----
 // ---- Home ----
-function panFor(){return view=='home'?panHome():view=='labs'?panLabs():view=='train'?panTrain():view=='open'?panOpen():view=='endg'?panEndg():view=='prog'?panProg():null}
-function boReset(){if(view=='labs')BOS.labs={s:parse(BOS.labs.base),u:[],base:BOS.labs.base};else if(view=='train'&&TRS){TRS.solved=false;TRS.rev=false;BOS.train={s:parse(TRS.fen),u:[]};TRS.msg='Board reset. Find the best move.'}else if(view=='endg'&&EGI>=0){BOS.endg={s:parse(EGS[EGI][0]),u:[]};EGM=''}else if(view=='open'&&OXI>=0)openOpen(OXI);sel=-1;tg=[];all()}
+function panFor(){return view=='phantom'?panPhantom():view=='home'?panHome():view=='labs'?panLabs():view=='train'?panTrain():view=='open'?panOpen():view=='endg'?panEndg():view=='prog'?panProg():null}
+function boReset(){if(view=='phantom'){phReset();return}if(view=='labs')BOS.labs={s:parse(BOS.labs.base),u:[],base:BOS.labs.base};else if(view=='train'&&TRS){TRS.solved=false;TRS.rev=false;BOS.train={s:parse(TRS.fen),u:[]};TRS.msg='Board reset. Find the best move.'}else if(view=='endg'&&EGI>=0){BOS.endg={s:parse(EGS[EGI][0]),u:[]};EGM=''}else if(view=='open'&&OXI>=0)openOpen(OXI);sel=-1;tg=[];all()}
 
 // ===== VANTAGE 3.2 =====
 let CSA=false,LBOK='';
@@ -901,6 +904,62 @@ function renderLanding(){const rec=lsGet('vantage.recent',[]).slice(0,3),sv=lsGe
  <section class="lsec"><div class="lh"><span class="eyebrow">What VANTAGE does</span></div><div class="fgrid">${feat.map(([t,d])=>card(t,d)).join('')}</div></section>
  <section class="lsec two"><div><div class="lh"><span class="eyebrow">Recent positions</span></div>${rl}</div><div><div class="lh"><span class="eyebrow">Saved positions</span></div>${sl}</div></section>
  <footer class="lfoot">VANTAGE is a study and practice tool. Engine help is for analysis and practice, not for live or rated games against other people.</footer>`}
+// ===== The Phantom Gambit (VANTAGE custom opening system) =====
+// Only 1.Nf3 and the six Black replies are defined here. Each reply is checked
+// for legality at runtime (bySan). Anything beyond these is engine analysis, not theory.
+const PG={name:'The Phantom Gambit',
+ intro:'A custom VANTAGE opening system that starts with 1.Nf3. It is a flexible set-up: White develops, prepares to castle and keeps several central plans open. It is a VANTAGE teaching system, not a named theoretical opening, and it has no ECO code or popularity data.',
+ principles:['Develop a piece that influences the centre: Nf3 attacks e5 and d4.','Castle early to connect the rooks.','Keep the centre flexible; e4, d4, g3 and c4 can all follow.','Check what each Black reply attacks or defends before choosing a plan.','Do not assume Black plays one line. Use the responses below.'],
+ nf3:'Nf3 develops a knight towards the centre. From f3 it covers e5 and d4, prepares castling on the kingside, and keeps several plans open. It is flexible: the knight can later go to e5 or g5 or stay on f3.',
+ replies:{
+  d5:{t:'1…d5',l:'Black takes the centre with a pawn. Nf3 already eyes d4 and e5, so White can contest the centre with d4, or develop first with g3 or Nc3 and keep options open.'},
+  Nf6:{t:'1…Nf6',l:'Black develops a knight that controls e4 and d5. White can continue development with d4 or g3 and avoid committing the centre too early.'},
+  c5:{t:'1…c5',l:'Black challenges the centre on the queenside and prepares to contest d4. White should develop, keep the d4 square under control and check what the c5 pawn gives up.'},
+  g6:{t:'1…g6',l:'Black prepares to fianchetto the bishop. White can play g3 or d4 and decide whether to fight for the centre or build a slower set-up.'},
+  f5:{t:'1…f5',l:'Black plays a sharp pawn move that weakens the kingside and opens the f-file. White should develop quickly, keep the king safe and look for open lines.'},
+  e6:{t:'1…e6',l:'Black prepares a solid structure with ...d5. White can play d4 or g3 and keep the knight flexible.'}}};
+const PGM=[["Nf3", "White", "Develops a knight towards the centre. It covers e5 and d4 and prepares castling."], ["d5", "Black", "Challenges the centre with a pawn and takes space."], ["e3", "White", "Opens the f1 bishop and supports d4, the centre square."], ["Nf6", "Black", "Develops the knight and puts pressure on e4."], ["b3", "White", "Prepares the bishop to go to b2 on the long diagonal."], ["e6", "Black", "Solid pawn move that prepares Be7 and protects d5."], ["Bb2", "White", "Bishop on the long diagonal, aiming at the centre."], ["Be7", "Black", "Develops the bishop and prepares to castle."], ["Ne5", "White", "Places the knight on a strong central square. Black can try to challenge it."], ["O-O", "Black", "Castles kingside to bring the king to safety and connect the rooks."], ["f4", "White", "Supports the knight on e5 and claims space on the kingside."], ["c5", "Black", "Strikes at the centre and challenges d4 on the queenside."]];
+function phNext(){const B=BOS.phantom,k=B.sn.length;if(k>=PGM.length){PHMSG='You have reached the end of the line.';all();return}
+ const prefix=B.sn.every((x,i)=>x.replace(/[+#]/g,'')===PGM[i][0]);if(!prefix){PHMSG='You have left the main line. Restart the line to follow it again.';all();return}
+ const m=bySan(B.s,PGM[k][0]);if(!m){PHMSG='That move is not legal here.';all();return}phApply(m);PHMSG=PGM[k][1]+' '+PGM[k][0]+': '+PGM[k][2];all()}
+function phEntry(){return `<div class="phcard"><span class="eyebrow">VANTAGE custom system</span><b>The Phantom Gambit</b><span class="mut">1.Nf3 and a flexible set-up. Learn it move by move, practise against six Black replies, and check moves with the engine.</span><div class="btns" style="margin-top:8px"><button class="b pri" data-a="phopen">Open The Phantom Gambit</button></div></div>`}
+let PHT=0,PHMSG='',PHENG='';
+BOS.phantom={s:parse(START),u:[],sn:[],ply:0,mode:'learn',resp:null};
+stats.phantom=stats.phantom||[];
+function phApply(m){const B=BOS.phantom;B.u.push(B.s);B.s=mk(B.s,m);B.sn.push(sanF(B.u[B.u.length-1],m,legal(B.u[B.u.length-1])));B.ply++}
+function phReset(){const B=BOS.phantom;BOS.phantom={s:parse(START),u:[],sn:[],ply:0,mode:B.mode==='train'?'train':'learn',resp:B.resp};PHMSG='';PHENG='';PHT++;sel=-1;tg=[];all()}
+function phBlack(){const B=BOS.phantom;if(!B.resp){PHMSG='Choose one of Black’s replies first.';all();return}if(!B.sn.length){PHMSG='Play 1.Nf3 first.';all();return}
+ const m=bySan(B.s,B.resp);if(!m){PHMSG='That reply is not legal here.';all();return}phApply(m);PHMSG='Black played '+B.resp+'.';all()}
+function phFirst(){const B=BOS.phantom;const m=bySan(B.s,'Nf3');if(!m){PHMSG='1.Nf3 is not legal here.';all();return}phApply(m);PHMSG=PG.nf3;all()}
+function phStartTrain(r){PHT++;BOS.phantom={s:parse(START),u:[],sn:[],ply:0,mode:'train',resp:r,n:0};PHMSG='Training: play 1.Nf3 to begin. Black will answer with '+PG.replies[r].t+'.';PHENG='';sel=-1;tg=[];all()}
+function phMove(s,m){const B=BOS.phantom,san=sanF(s,m,legal(s)).replace(/[+#]/g,''),tok=++PHT;
+ if(B.mode!=='train'){phApply(m);PHMSG='';return}
+ if(B.ply===0){if(san!=='Nf3'){PHMSG='Start the training with 1.Nf3.';return}phApply(m);const rm=bySan(B.s,B.resp);if(rm){phApply(rm);PHMSG='Black played '+B.resp+'. Your move.'}return}
+ // later moves: check against the engine, then let Black reply
+ phApply(m);const n=B.s;PHMSG='Checking your move against the engine…';all();
+ if(endMsg(n)){PHMSG=endMsg(n);all();return}
+ run({type:'qk',fen:fen(s),d:8,ms:700}).then(r1=>run({type:'qk',fen:fen(n),d:8,ms:700}).then(r2=>({r1,r2}))).then(({r1,r2})=>{if(tok!==PHT)return;
+  const loss=Math.max(0,r1.sc+r2.sc),best=r1.m?sanF(s,lm(s,r1.m),legal(s)):'–',solid=loss<=50;
+  stats.phantom.push({t:Date.now(),resp:B.resp,ok:solid?1:0,loss});stSave();
+  PHMSG=(solid?'Solid: within 0.5 pawns of the engine’s best':'About '+(loss/100).toFixed(1)+' pawns below the engine’s best ('+best+')')+'.';
+  const ply=B.ply;return run({type:'bot',fen:fen(n),elo:ply>=6?2000:1200,p:'Balanced',ms:700}).then(rb=>{if(tok!==PHT)return;const bm=lm(n,rb.m);if(bm){phApply(bm);PHMSG+=' Black played '+sanF(n,bm,legal(n))+'.'}all()})
+ }).catch(()=>{if(tok===PHT){PHMSG='The engine could not check that move. Try again.';all()}})}
+function phEngine(){const B=BOS.phantom,f=fen(B.s),tok=++PHT;PHENG='Analysing…';all();run({type:'qk',fen:f,d:8,ms:800}).then(r=>{if(tok!==PHT)return;PHENG=r.m?'Engine’s best here: '+sanF(B.s,lm(B.s,r.m),legal(B.s))+' ('+fmt(r.sc)+' for the side to move). This is the engine’s own analysis, not Phantom Gambit theory.':'No legal moves in this position.';all()}).catch(()=>{PHENG='Engine error.';all()})}
+function panPhantom(){const B=BOS.phantom,hist=B.sn.map((x,i)=>(i%2===0?Math.floor(i/2)+1+'. ':'')+x).join(' '),sol=stats.phantom.filter(x=>x.resp===(B.resp||'')).length,ok=stats.phantom.filter(x=>x.ok).length,tot=stats.phantom.length;
+ const resp=Object.keys(PG.replies).map(k=>`<button class="${B.resp===k?'on':''}" data-a="phresp" data-v="${k}">${PG.replies[k].t}</button>`).join('');
+ return `<div class="head"><b>The Phantom Gambit</b><span class="mut">VANTAGE custom system</span></div><p class="mut">${esc(PG.intro)}</p>
+ <div class="lab">Core principles</div><ul>${PG.principles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <div class="lab">Black’s replies to 1.Nf3</div><div class="seg wrap">${resp}</div>
+ <p style="margin-top:10px">${B.resp?esc(PG.replies[B.resp].l):'Choose a reply to see its lesson. Black is not assumed to play one fixed line.'}</p>
+ <div class="lab">Moves</div><div class="mvl">${hist||'Start from the initial position. The first recommended move is 1.Nf3.'}</div>
+ ${PHMSG?`<p class="strong" style="margin-top:10px">${esc(PHMSG)}</p>`:''}
+ ${PHENG?`<p class="mut">${esc(PHENG)}</p>`:''}
+ <div class="btns" style="margin-top:12px"><button class="b pri" data-a="phfirst"${B.sn.length?' disabled':''}>Play 1.Nf3</button><button class="b" data-a="phblack"${B.resp&&B.sn.length?'':' disabled'}>Play Black’s reply</button><button class="b" data-a="phengine">Engine analysis</button></div>
+ <div class="lab">Main line: 1.Nf3 d5 2.e3 Nf6 3.b3 e6 4.Bb2 Be7 5.Ne5 O-O 6.f4 c5</div><div class="pgl">${PGM.map(([m,side,t],i)=>{const n=Math.floor(i/2)+1,done=i<B.sn.length;return `<div class="pgm${done?' done':''}${i===B.sn.length?' next':''}"><span class="pn">${i%2===0?n+'.':n+'…'}</span><b>${m}</b><span class="mut">${t}</span></div>`}).join('')}</div><div class="btns" style="margin-top:8px"><button class="b pri" data-a="phnext"${B.sn.length>=PGM.length?' disabled':''}>Next move on the board</button></div>
+ <div class="lab">Training</div><div class="seg wrap">${Object.keys(PG.replies).map(k=>`<button data-a="phtrain" data-v="${k}">${PG.replies[k].t}</button>`).join('')}</div>
+ <p class="mut">Training plays Black’s chosen reply for you, then checks each of your White moves against the engine’s best. Black becomes stronger after move 3. Results are saved in this browser (${tot} checks so far, ${ok} solid).</p>
+ <div class="btns" style="margin-top:8px"><button class="b" data-a="phreset">Restart line</button></div>`}
+
 function renderBN(){const el=$('bnav');if(!el)return;el.innerHTML=[['an','Analyse'],['practice','Play'],['coach','Coach'],['train','Train'],['home','Home']].map(([k,t])=>`<a class="${view==k?'on':''}" data-a="view" data-v="${k}">${ic(k)}${t}</a>`).join('')}
 
 all();if(S.auto)sched();
